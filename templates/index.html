@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PotholeVision — YOLOv8 Pothole Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">YOLO</div>
+        <div>
+          <h1>PotholeVision</h1>
+          <p class="subtitle">Road Damage &amp; Pothole Detection powered by trained YOLOv8n (<code>best.pt</code>)</p>
+        </div>
+      </div>
+      <div id="modelStatus" class="status-pill">Checking model...</div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left Column: Upload & Controls -->
+      <section class="panel control-panel">
+        <h2>1. Select Road Image</h2>
+
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload road image">
+          <input id="fileInput" type="file" accept="image/*" hidden />
+          <div class="drop-icon">📷</div>
+          <p class="drop-title">Drop an image here or <span class="link-text">browse files</span></p>
+          <p class="drop-hint">Supports JPG, PNG, WEBP, BMP up to 16 MB</p>
+        </div>
+
+        <div class="samples-block">
+          <div class="block-label">Or try a validation sample:</div>
+          <div id="samplesGrid" class="samples-grid"></div>
+        </div>
+
+        <div class="controls-block">
+          <h2>2. Detection Settings</h2>
+
+          <div class="control-row">
+            <label for="confSlider">
+              Confidence Threshold: <strong id="confValue">0.25</strong>
+            </label>
+            <input id="confSlider" type="range" min="0.05" max="0.90" step="0.05" value="0.25" />
+          </div>
+
+          <div class="control-row">
+            <label for="imgszSelect">Inference Resolution</label>
+            <select id="imgszSelect">
+              <option value="320" selected>320 × 320 (Fast — Trained Default)</option>
+              <option value="416">416 × 416 (Balanced)</option>
+              <option value="640">640 × 640 (High Detail)</option>
+            </select>
+          </div>
+
+          <button id="predictBtn" class="btn-primary" disabled>
+            <span id="predictBtnText">Detect Potholes</span>
+          </button>
+        </div>
+
+        <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+      </section>
+
+      <!-- Right Column: Results & Diagnostics -->
+      <section class="panel result-panel">
+        <div class="result-header">
+          <h2>3. Prediction Results</h2>
+          <a id="downloadBtn" class="btn-secondary hidden" download="pothole_prediction.png">Download Annotated PNG</a>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <span class="metric-label">Potholes Found</span>
+            <span id="metricCount" class="metric-value">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Top Confidence</span>
+            <span id="metricMaxConf" class="metric-value">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Inference Time</span>
+            <span id="metricSpeed" class="metric-value">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Image Size</span>
+            <span id="metricDims" class="metric-value">—</span>
+          </div>
+        </div>
+
+        <div class="viewer-grid">
+          <div class="image-card">
+            <div class="image-card-head">Original Image</div>
+            <div class="image-stage">
+              <img id="originalPreview" class="preview-img hidden" alt="Original uploaded road image" />
+              <div id="originalEmpty" class="empty-state">No image selected yet</div>
+            </div>
+          </div>
+
+          <div class="image-card">
+            <div class="image-card-head">Predicted Detections</div>
+            <div class="image-stage">
+              <img id="resultPreview" class="preview-img hidden" alt="Predicted pothole detections" />
+              <div id="resultEmpty" class="empty-state">Run detection to view bounding boxes</div>
+              <div id="loadingOverlay" class="loading-overlay hidden">
+                <div class="spinner"></div>
+                <span>Running YOLOv8 inference...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <h3>Detected Bounding Boxes</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Class</th>
+                <th>Confidence</th>
+                <th>Bounding Box [x1, y1, x2, y2]</th>
+                <th>Area Coverage</th>
+              </tr>
+            </thead>
+            <tbody id="detectionsBody">
+              <tr>
+                <td colspan="5" class="table-empty">No detections yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
