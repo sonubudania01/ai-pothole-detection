@@ -1,0 +1,10 @@
+.venv/
+.cache/
+__pycache__/
+*.pyc
+*.pyo
+archive/
+archive (1)/
+runs/
+yolov8n.pt
+*.log
